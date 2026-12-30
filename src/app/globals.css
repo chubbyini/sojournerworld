@@ -9,6 +9,7 @@
   --land: #b9ae91;
   --brass: #734e0d;
   --brass-stroke: #8a5f14;
+  --danger: #a61b1b;
   --line: #17263a2b;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -31,6 +32,7 @@
     --land: #33445f;
     --brass: #d9ab55;
     --brass-stroke: #d9ab55;
+    --danger: #fca5a5;
     --line: #eee6d226;
 
     color-scheme: dark;
@@ -46,6 +48,7 @@
   --land: #33445f;
   --brass: #d9ab55;
   --brass-stroke: #d9ab55;
+  --danger: #fca5a5;
   --line: #eee6d226;
 
   color-scheme: dark;
@@ -104,6 +107,7 @@ html:root[data-theme="dark"] .sj-token.sj-token {
   --color-land: var(--land);
   --color-brass: var(--brass);
   --color-brass-stroke: var(--brass-stroke);
+  --color-danger: var(--danger);
   --color-line: var(--line);
   --font-display: var(--font-marcellus), Georgia, serif;
   --font-sans: var(--font-instrument-sans), system-ui, sans-serif;
@@ -224,6 +228,7 @@ body {
     --land: #d4cfc0;
     --brass: #734e0d;
     --brass-stroke: #8a5f14;
+    --danger: #a61b1b;
     --line: #17263a33;
     color-scheme: light;
   }
