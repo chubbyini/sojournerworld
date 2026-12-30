@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import type { Stop, StopId } from "@/domain/types";
 import { pickBadgeGlyphColor } from "./badge-contrast";
@@ -27,10 +28,21 @@ export function StopBar({
   onPrevious,
   onNext,
 }: StopBarProps) {
+  const buttonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const orderedStops = [...stops].sort((a, b) => a.sort_order - b.sort_order);
   const activeIndex = activeStopId
     ? orderedStops.findIndex((s) => s.id === activeStopId)
     : -1;
+  const activeStopKey = activeIndex >= 0 ? orderedStops[activeIndex]?.id : null;
+
+  useEffect(() => {
+    if (activeIndex < 0 || !activeStopKey) return;
+    buttonRefs.current[activeStopKey]?.scrollIntoView?.({
+      behavior: reducedMotion ? "auto" : "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [activeIndex, activeStopKey, reducedMotion]);
   const isLastStop = activeIndex === orderedStops.length - 1;
   const nextLabel =
     activeIndex === -1
@@ -58,7 +70,7 @@ export function StopBar({
 
         <nav
           aria-label="Voyage stops"
-          className="flex min-w-0 flex-1 items-center justify-center gap-1 overflow-x-auto px-1"
+          className="scrollbar-none flex min-w-0 flex-1 items-center justify-start gap-1 overflow-x-auto px-1 sm:justify-center"
         >
           {orderedStops.map((stop) => {
             const isActive = stop.id === activeStopId;
@@ -68,6 +80,9 @@ export function StopBar({
             return (
               <button
                 key={stop.id}
+                ref={(el) => {
+                  buttonRefs.current[stop.id] = el;
+                }}
                 type="button"
                 aria-current={isActive ? "step" : undefined}
                 aria-label={`${stop.sort_order}. ${stop.title}${isStamped ? ", stamped" : ""}`}

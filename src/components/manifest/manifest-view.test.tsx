@@ -56,7 +56,7 @@ describe("ManifestView", () => {
       ),
     };
     const subsetProjection = buildManifestProjection(subsetData);
-    render(<ManifestView data={subsetData} />);
+    const { unmount: unmountSubset } = render(<ManifestView data={subsetData} />);
 
     const updatedHighlights = screen.getByRole("region", { name: /at a glance/i });
     expect(
@@ -74,6 +74,33 @@ describe("ManifestView", () => {
     expect(
       within(updatedHighlights).getByTestId("count-papers").textContent,
     ).toBe(String(subsetProjection.counts.papers));
+
+    // Singular vs plural labels on highlight counts
+    expect(within(updatedHighlights).getByText(/^Experience role$/)).toBeInTheDocument();
+    expect(within(updatedHighlights).getByText(/^Featured build$/)).toBeInTheDocument();
+    expect(within(updatedHighlights).getByText(/^Voyage stops$/)).toBeInTheDocument();
+    expect(within(updatedHighlights).getByText(/^Essays & series$/)).toBeInTheDocument();
+    expect(within(updatedHighlights).getByText(/^Research papers$/)).toBeInTheDocument();
+
+    unmountSubset();
+
+    const singleEachData = {
+      ...SEED_VOYAGE_DATA,
+      stops: SEED_VOYAGE_DATA.stops.slice(0, 1),
+      entries: [
+        SEED_VOYAGE_DATA.entries.find((e) => e.kind === "experience")!,
+        SEED_VOYAGE_DATA.entries.find((e) => e.kind === "project" && e.featured_in_manifest)!,
+        SEED_VOYAGE_DATA.entries.find((e) => e.kind === "essay")!,
+        SEED_VOYAGE_DATA.entries.find((e) => e.kind === "paper")!,
+      ],
+    };
+    render(<ManifestView data={singleEachData} />);
+    const singleHighlights = screen.getByRole("region", { name: /at a glance/i });
+    expect(within(singleHighlights).getByText(/^Voyage stop$/)).toBeInTheDocument();
+    expect(within(singleHighlights).getByText(/^Experience role$/)).toBeInTheDocument();
+    expect(within(singleHighlights).getByText(/^Featured build$/)).toBeInTheDocument();
+    expect(within(singleHighlights).getByText(/^Essay & series$/)).toBeInTheDocument();
+    expect(within(singleHighlights).getByText(/^Research paper$/)).toBeInTheDocument();
   });
 
   it("renders header identity, verified socials, return links to /, and print:hidden toolbar", () => {

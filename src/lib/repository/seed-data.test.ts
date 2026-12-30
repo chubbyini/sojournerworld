@@ -11,18 +11,23 @@ import { SeedVoyageAdapter } from "./seed-adapter";
 import { SEED_VOYAGE_DATA } from "./seed-data";
 import { SupabaseVoyageAdapter } from "./supabase-adapter";
 
-function makeMockSupabaseClient(handlers: {
-  stops?: { data: unknown; error: unknown };
-  entries?: { data: unknown; error: unknown };
-  profile?: { data: unknown; error: unknown };
-}): SupabaseClient {
+function makeMockSupabaseClient(
+  handlers: {
+    stops?: { data: unknown; error: unknown };
+    entries?: { data: unknown; error: unknown };
+    profile?: { data: unknown; error: unknown };
+  },
+  orderCalls?: Array<{ table: string; column: string; options?: unknown }>,
+): SupabaseClient {
   const client = {
     from(table: string) {
       if (table === "stops") {
         return {
           select: () => ({
-            order: async () =>
-              handlers.stops ?? { data: [], error: null },
+            order: async (column: string, options?: unknown) => {
+              orderCalls?.push({ table, column, options });
+              return handlers.stops ?? { data: [], error: null };
+            },
           }),
         };
       }
@@ -30,7 +35,14 @@ function makeMockSupabaseClient(handlers: {
         const result = handlers.entries ?? { data: [], error: null };
         const builder = {
           eq: () => builder,
-          order: async () => result,
+          order: (column: string, options?: unknown) => {
+            orderCalls?.push({ table, column, options });
+            return builder;
+          },
+          then: (
+            onFulfilled?: ((value: typeof result) => unknown) | null,
+            onRejected?: ((reason: unknown) => unknown) | null,
+          ) => Promise.resolve(result).then(onFulfilled, onRejected),
         };
         return {
           select: () => builder,
@@ -447,37 +459,45 @@ describe("repository adapters", () => {
     expect(warn).toHaveBeenCalledTimes(2);
   });
 
-  it("SupabaseVoyageAdapter returns mapped Supabase data when valid", async () => {
+  it("SupabaseVoyageAdapter returns mapped Supabase data when valid and orders entries deterministically", async () => {
+    const orderCalls: Array<{
+      table: string;
+      column: string;
+      options?: unknown;
+    }> = [];
     const fallback = new SeedVoyageAdapter();
     const adapter = new SupabaseVoyageAdapter(
       async () =>
-        makeMockSupabaseClient({
-          stops: {
-            data: SEED_VOYAGE_DATA.stops.map((s) => ({
-              ...s,
-              updated_at: "2026-12-30T00:00:00Z",
-            })),
-            error: null,
-          },
-          entries: {
-            data: [
-              {
-                ...SEED_VOYAGE_DATA.entries[0],
-                created_at: "2026-12-30T00:00:00Z",
+        makeMockSupabaseClient(
+          {
+            stops: {
+              data: SEED_VOYAGE_DATA.stops.map((s) => ({
+                ...s,
+                updated_at: "2026-12-30T00:00:00Z",
+              })),
+              error: null,
+            },
+            entries: {
+              data: [
+                {
+                  ...SEED_VOYAGE_DATA.entries[0],
+                  created_at: "2026-12-30T00:00:00Z",
+                  updated_at: "2026-12-30T00:00:00Z",
+                },
+              ],
+              error: null,
+            },
+            profile: {
+              data: {
+                id: 1,
+                ...SEED_VOYAGE_DATA.profile,
                 updated_at: "2026-12-30T00:00:00Z",
               },
-            ],
-            error: null,
-          },
-          profile: {
-            data: {
-              id: 1,
-              ...SEED_VOYAGE_DATA.profile,
-              updated_at: "2026-12-30T00:00:00Z",
+              error: null,
             },
-            error: null,
           },
-        }),
+          orderCalls,
+        ),
       fallback,
     );
 
@@ -487,6 +507,19 @@ describe("repository adapters", () => {
     expect(data.entries[0]).not.toHaveProperty("created_at");
     expect(data.profile).not.toHaveProperty("id");
     expect(data.profile.full_name).toBe("Inioluwa Daniel Osibajo");
+    expect(orderCalls.filter((c) => c.table === "entries")).toEqual([
+      { table: "entries", column: "sort_order", options: { ascending: true } },
+      { table: "entries", column: "stop_id", options: { ascending: true } },
+      { table: "entries", column: "id", options: { ascending: true } },
+    ]);
+
+    orderCalls.length = 0;
+    await adapter.getVoyageData({ includeUnpublished: true });
+    expect(orderCalls.filter((c) => c.table === "entries")).toEqual([
+      { table: "entries", column: "sort_order", options: { ascending: true } },
+      { table: "entries", column: "stop_id", options: { ascending: true } },
+      { table: "entries", column: "id", options: { ascending: true } },
+    ]);
   });
 
   it("SupabaseVoyageAdapter falls back and warns when a DB row fails Zod/safeUrl validation", async () => {

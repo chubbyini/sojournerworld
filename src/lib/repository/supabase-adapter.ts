@@ -128,11 +128,15 @@ export class SupabaseVoyageAdapter implements VoyageRepository {
             .from("entries")
             .select("*")
             .order("sort_order", { ascending: true })
+            .order("stop_id", { ascending: true })
+            .order("id", { ascending: true })
         : client
             .from("entries")
             .select("*")
             .eq("published", true)
-            .order("sort_order", { ascending: true });
+            .order("sort_order", { ascending: true })
+            .order("stop_id", { ascending: true })
+            .order("id", { ascending: true });
 
       const [stopsRes, entriesRes, profileRes] = await Promise.all([
         client.from("stops").select("*").order("sort_order", { ascending: true }),
