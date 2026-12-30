@@ -489,6 +489,32 @@ describe("repository adapters", () => {
     expect(data.profile.full_name).toBe("Inioluwa Daniel Osibajo");
   });
 
+  it("SupabaseVoyageAdapter falls back and warns when a DB row fails Zod/safeUrl validation", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const fallback = new SeedVoyageAdapter();
+    const adapter = new SupabaseVoyageAdapter(
+      async () =>
+        makeMockSupabaseClient({
+          stops: { data: SEED_VOYAGE_DATA.stops, error: null },
+          entries: {
+            data: [
+              {
+                ...SEED_VOYAGE_DATA.entries[0],
+                live_url: "javascript:alert(1)",
+              },
+            ],
+            error: null,
+          },
+          profile: { data: SEED_VOYAGE_DATA.profile, error: null },
+        }),
+      fallback,
+    );
+
+    const data = await adapter.getVoyageData();
+    expect(data.entries.length).toBe(SEED_VOYAGE_DATA.entries.length);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
   it("getVoyageRepository selects Seed or Supabase adapter based on env vars", () => {
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

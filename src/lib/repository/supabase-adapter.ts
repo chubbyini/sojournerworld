@@ -1,4 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  entryInputSchema,
+  profileUpdateSchema,
+  stopUpdateSchema,
+} from "@/domain/schemas";
 import type {
   LogEntry,
   MetricItem,
@@ -158,9 +163,9 @@ export class SupabaseVoyageAdapter implements VoyageRepository {
       }
 
       return {
-        stops: stopsRows.map(mapStop),
-        entries: entriesRows.map(mapEntry),
-        profile: mapProfile(profileRow),
+        stops: stopsRows.map((row) => stopUpdateSchema.parse(mapStop(row))),
+        entries: entriesRows.map((row) => entryInputSchema.parse(mapEntry(row))),
+        profile: profileUpdateSchema.parse(mapProfile(profileRow)),
       };
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
