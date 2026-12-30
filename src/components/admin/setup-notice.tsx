@@ -3,20 +3,21 @@ import { SojournerToken } from "@sojournerbuilds/mark/tokens";
 
 export function SetupNotice() {
   return (
-    <div className="safe-area-pad min-h-screen bg-[var(--bg)] px-5 py-12 text-[var(--ink)] sm:px-8">
-      <main className="mx-auto max-w-2xl rounded-xl border border-[var(--line)] bg-[var(--pan)] p-6 shadow-sm sm:p-10">
-        <div className="flex items-center gap-3">
-          <SojournerToken
-            variant="waymark"
-            size={28}
-            spinning={false}
-            glow={false}
-            title="Sojourner Builds waymark"
-          />
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brass)]">
-            Keeper Console Setup
-          </p>
-        </div>
+    <div className="safe-area-pad min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <div className="px-5 py-12 sm:px-8">
+        <main className="mx-auto max-w-2xl rounded-xl border border-[var(--line)] bg-[var(--pan)] p-6 shadow-sm sm:p-10">
+          <div className="flex items-center gap-3">
+            <SojournerToken
+              variant="waymark"
+              size={28}
+              spinning={false}
+              glow={false}
+              title="Sojourner Builds waymark"
+            />
+            <p className="text-xs font-semibold text-[var(--brass)]">
+              Keeper Console setup
+            </p>
+          </div>
 
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-tight tracking-tight text-[var(--ink)]">
           Connect Supabase to unlock the Keeper console
@@ -115,7 +116,8 @@ export function SetupNotice() {
             Open Ship&apos;s Manifest
           </Link>
         </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

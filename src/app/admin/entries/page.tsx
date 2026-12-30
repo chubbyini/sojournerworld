@@ -17,7 +17,7 @@ export default async function AdminEntriesPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--line)] pb-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brass)]">
+          <p className="text-xs font-semibold text-[var(--brass)]">
             Log Entries
           </p>
           <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">

@@ -15,7 +15,7 @@ export default async function AdminStopsPage() {
   return (
     <div className="space-y-6">
       <header className="border-b border-[var(--line)] pb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brass)]">
+        <p className="text-xs font-semibold text-[var(--brass)]">
           Voyage Stops
         </p>
         <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl tracking-tight text-[var(--ink)]">

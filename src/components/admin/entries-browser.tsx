@@ -75,7 +75,7 @@ export function EntriesBrowser({ stops, entries }: EntriesBrowserProps) {
         <div className="sm:col-span-2">
           <label
             htmlFor="entries-search"
-            className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--mut)]"
+            className="block text-xs font-semibold text-[var(--mut)]"
           >
             Search
           </label>
@@ -92,7 +92,7 @@ export function EntriesBrowser({ stops, entries }: EntriesBrowserProps) {
         <div>
           <label
             htmlFor="entries-stop-filter"
-            className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--mut)]"
+            className="block text-xs font-semibold text-[var(--mut)]"
           >
             Stop
           </label>
@@ -115,7 +115,7 @@ export function EntriesBrowser({ stops, entries }: EntriesBrowserProps) {
           <div>
             <label
               htmlFor="entries-kind-filter"
-              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--mut)]"
+              className="block text-xs font-semibold text-[var(--mut)]"
             >
               Kind
             </label>
@@ -138,7 +138,7 @@ export function EntriesBrowser({ stops, entries }: EntriesBrowserProps) {
           <div>
             <label
               htmlFor="entries-status-filter"
-              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--mut)]"
+              className="block text-xs font-semibold text-[var(--mut)]"
             >
               Status
             </label>
@@ -216,7 +216,7 @@ export function EntriesBrowser({ stops, entries }: EntriesBrowserProps) {
                           <span className="text-sm font-semibold text-[var(--ink)]">
                             {entry.title}
                           </span>
-                          <span className="rounded border border-[var(--line)] bg-[var(--bg)] px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide text-[var(--mut)]">
+                          <span className="rounded border border-[var(--line)] bg-[var(--bg)] px-1.5 py-0.5 text-[11px] font-medium capitalize text-[var(--mut)]">
                             {entry.kind}
                           </span>
                           {entry.featured_in_manifest ? (

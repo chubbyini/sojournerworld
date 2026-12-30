@@ -75,12 +75,35 @@ export function ManifestView({ data }: ManifestViewProps) {
     { label: "Dev.to", href: toSafeHref(profile.socials.devto) },
   ].filter((item): item is { label: string; href: string } => item.href !== null);
 
+  const plural = (count: number, singular: string, pluralLabel: string) =>
+    count === 1 ? singular : pluralLabel;
+
   const highlights = [
-    { label: "Voyage stops", value: counts.stops, testId: "count-stops" },
-    { label: "Experience roles", value: counts.experienceRoles, testId: "count-experience" },
-    { label: "Featured builds", value: counts.featuredProjects, testId: "count-projects" },
-    { label: "Essays & series", value: counts.essays, testId: "count-essays" },
-    { label: "Research papers", value: counts.papers, testId: "count-papers" },
+    {
+      label: plural(counts.stops, "Voyage stop", "Voyage stops"),
+      value: counts.stops,
+      testId: "count-stops",
+    },
+    {
+      label: plural(counts.experienceRoles, "Experience role", "Experience roles"),
+      value: counts.experienceRoles,
+      testId: "count-experience",
+    },
+    {
+      label: plural(counts.featuredProjects, "Featured build", "Featured builds"),
+      value: counts.featuredProjects,
+      testId: "count-projects",
+    },
+    {
+      label: plural(counts.essays, "Essay & series", "Essays & series"),
+      value: counts.essays,
+      testId: "count-essays",
+    },
+    {
+      label: plural(counts.papers, "Research paper", "Research papers"),
+      value: counts.papers,
+      testId: "count-papers",
+    },
   ];
 
   return (
@@ -117,7 +140,7 @@ export function ManifestView({ data }: ManifestViewProps) {
         <main className="rounded-xl border border-[var(--line)] bg-[var(--pan)] px-6 py-8 shadow-sm sm:px-10 sm:py-12 print:rounded-none print:border-0 print:bg-white print:px-0 print:py-0 print:shadow-none">
           {/* Header */}
           <header className="border-b border-[var(--line)] pb-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brass)]">
+            <p className="text-xs font-semibold text-[var(--brass)]">
               Ship&apos;s Manifest
             </p>
             <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl leading-tight tracking-tight text-[var(--ink)] sm:text-4xl">
@@ -481,7 +504,7 @@ export function ManifestView({ data }: ManifestViewProps) {
                     key={group.group}
                     className="rounded-lg border border-[var(--line)] bg-[var(--bg)]/35 p-4 print:bg-transparent"
                   >
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--brass)]">
+                    <h3 className="text-xs font-semibold text-[var(--brass)]">
                       {group.group}
                     </h3>
                     <ul className="mt-2.5 flex flex-wrap gap-1.5">
