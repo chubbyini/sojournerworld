@@ -541,5 +541,62 @@ describe("voyage domain engine", () => {
         experienceRoles: 2,
       });
     });
+
+    it("sorts cross-Stop entries deterministically by Stop sort_order, entry sort_order, then id regardless of input order", () => {
+      const tiedEntries: LogEntry[] = [
+        {
+          ...SAMPLE_ENTRIES[0],
+          id: "proj-z-africa",
+          stop_id: "africa",
+          featured_in_manifest: true,
+          published: true,
+          sort_order: 1,
+        },
+        {
+          ...SAMPLE_ENTRIES[0],
+          id: "proj-a-africa",
+          stop_id: "africa",
+          featured_in_manifest: true,
+          published: true,
+          sort_order: 1,
+        },
+        {
+          ...SAMPLE_ENTRIES[0],
+          id: "proj-namerica",
+          stop_id: "namerica",
+          featured_in_manifest: true,
+          published: true,
+          sort_order: 1,
+        },
+        {
+          ...SAMPLE_ENTRIES[0],
+          id: "proj-europe",
+          stop_id: "europe",
+          featured_in_manifest: true,
+          published: true,
+          sort_order: 0,
+        },
+      ];
+
+      const forward = buildManifestProjection({
+        ...SAMPLE_VOYAGE,
+        stops: SAMPLE_STOPS,
+        entries: tiedEntries,
+      });
+      const reversed = buildManifestProjection({
+        ...SAMPLE_VOYAGE,
+        stops: [...SAMPLE_STOPS].reverse(),
+        entries: [...tiedEntries].reverse(),
+      });
+
+      const expectedOrder = [
+        "proj-a-africa",
+        "proj-z-africa",
+        "proj-namerica",
+        "proj-europe",
+      ];
+      expect(forward.featuredProjects.map((e) => e.id)).toEqual(expectedOrder);
+      expect(reversed.featuredProjects.map((e) => e.id)).toEqual(expectedOrder);
+    });
   });
 });

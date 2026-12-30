@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { SeedVoyageAdapter } from "./seed-adapter";
 import { SupabaseVoyageAdapter } from "./supabase-adapter";
 import type { VoyageRepository } from "./types";
@@ -9,16 +10,15 @@ export { SeedVoyageAdapter } from "./seed-adapter";
 export { SupabaseVoyageAdapter } from "./supabase-adapter";
 
 export function getVoyageRepository(): VoyageRepository {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const env = getSupabasePublicEnv();
   const fallback = new SeedVoyageAdapter();
 
-  if (!url || !anonKey) {
+  if (!env) {
     return fallback;
   }
 
   return new SupabaseVoyageAdapter(async () => {
-    return createClient(url, anonKey, {
+    return createClient(env.url, env.anonKey, {
       auth: {
         persistSession: false,
         autoRefreshToken: false,

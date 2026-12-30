@@ -14,6 +14,7 @@ import { getEntriesForStop } from "@/domain/voyage";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { SEEN_STORAGE_KEY, loadSeenIds, saveSeenIds } from "./stamp-storage";
 import { toSafeHref, toSafeMailto } from "./safe-href";
+import { StopBar } from "./stop-bar";
 import { VoyageShell } from "./voyage-shell";
 
 function createMockCanvasContext(): CanvasRenderingContext2D {
@@ -521,5 +522,57 @@ describe("VoyageShell", () => {
       await user.click(soundBtn);
     });
     expect(soundBtn).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("hides footer Stop bar scrollbar and scrolls the active Stop pill into view safely", async () => {
+    const scrollSpy = vi.fn();
+    const originalScrollIntoView = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollSpy;
+
+    try {
+      const { unmount } = render(
+        <StopBar
+          stops={SEED_VOYAGE_DATA.stops}
+          activeStopId="asia"
+          stampedStopIds={new Set()}
+          lastStampedStopId={null}
+          stampsCount={0}
+          reducedMotion={true}
+          onSelectStop={() => {}}
+          onPrevious={() => {}}
+          onNext={() => {}}
+        />,
+      );
+
+      const nav = screen.getByRole("navigation", { name: /voyage stops/i });
+      expect(nav.className).toContain("scrollbar-none");
+      expect(scrollSpy).toHaveBeenLastCalledWith({
+        behavior: "auto",
+        inline: "center",
+        block: "nearest",
+      });
+      unmount();
+
+      render(
+        <StopBar
+          stops={SEED_VOYAGE_DATA.stops}
+          activeStopId="oceania"
+          stampedStopIds={new Set()}
+          lastStampedStopId={null}
+          stampsCount={0}
+          reducedMotion={false}
+          onSelectStop={() => {}}
+          onPrevious={() => {}}
+          onNext={() => {}}
+        />,
+      );
+      expect(scrollSpy).toHaveBeenLastCalledWith({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView;
+    }
   });
 });

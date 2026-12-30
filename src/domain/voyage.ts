@@ -160,9 +160,20 @@ export function buildFinaleSummary(
 }
 
 export function buildManifestProjection(data: VoyageData): ManifestProjection {
+  const stopOrder = new Map<StopId, number>(
+    data.stops.map((stop) => [stop.id, stop.sort_order]),
+  );
+
   const published = data.entries
     .filter((entry) => entry.published)
-    .sort((a, b) => a.sort_order - b.sort_order);
+    .sort((a, b) => {
+      const stopDiff =
+        (stopOrder.get(a.stop_id) ?? Number.MAX_SAFE_INTEGER) -
+        (stopOrder.get(b.stop_id) ?? Number.MAX_SAFE_INTEGER);
+      if (stopDiff !== 0) return stopDiff;
+      if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+      return a.id.localeCompare(b.id);
+    });
 
   const experience = published.filter((entry) => entry.kind === "experience");
   const education = published.filter((entry) => entry.kind === "education");

@@ -17,40 +17,42 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <div className="safe-area-pad flex min-h-screen items-center justify-center bg-[var(--bg)] px-5 py-12 text-[var(--ink)]">
-      <main className="w-full max-w-md rounded-xl border border-[var(--line)] bg-[var(--pan)] p-6 shadow-sm sm:p-8">
-        <div className="flex items-center gap-3">
-          <SojournerToken
-            variant="waymark"
-            size={28}
-            spinning={false}
-            glow={false}
-            title="Sojourner Builds waymark"
-          />
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--brass)]">
-            Sojourner Logbook
+    <div className="safe-area-pad min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+      <div className="flex min-h-screen items-center justify-center px-5 py-12 sm:px-8">
+        <main className="w-full max-w-md rounded-xl border border-[var(--line)] bg-[var(--pan)] p-6 shadow-sm sm:p-8">
+          <div className="flex items-center gap-3">
+            <SojournerToken
+              variant="waymark"
+              size={28}
+              spinning={false}
+              glow={false}
+              title="Sojourner Builds waymark"
+            />
+            <p className="text-xs font-semibold text-[var(--brass)]">
+              Sojourner Logbook
+            </p>
+          </div>
+
+          <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-tight tracking-tight text-[var(--ink)]">
+            Keeper sign in
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--mut)]">
+            Sign in with your Keeper credentials to curate Stops, Log Entries, and
+            profile details.
           </p>
-        </div>
 
-        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-tight tracking-tight text-[var(--ink)]">
-          Keeper sign in
-        </h1>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--mut)]">
-          Sign in with your Keeper credentials to curate Stops, Log Entries, and
-          profile details.
-        </p>
+          <LoginForm />
 
-        <LoginForm />
-
-        <div className="mt-6 border-t border-[var(--line)] pt-4 text-center">
-          <Link
-            href="/"
-            className="hover-brass inline-flex min-h-[44px] items-center rounded-md border border-transparent px-3 text-xs font-semibold text-[var(--mut)]"
-          >
-            ← Return to the chart
-          </Link>
-        </div>
-      </main>
+          <div className="mt-6 border-t border-[var(--line)] pt-4 text-center">
+            <Link
+              href="/"
+              className="hover-brass inline-flex min-h-[44px] items-center rounded-md border border-transparent px-3 text-xs font-semibold text-[var(--mut)]"
+            >
+              ← Return to the chart
+            </Link>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

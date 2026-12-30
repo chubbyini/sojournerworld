@@ -411,12 +411,12 @@ export function VoyageShell({ data }: VoyageShellProps) {
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
       {/* Header */}
       <header className="safe-area-pad relative z-30 border-b border-[var(--line)] bg-[var(--pan)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4 min-[700px]:flex-nowrap">
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5 min-[700px]:shrink">
             <button
               type="button"
               onClick={openWholeMap}
-              className="flex items-center gap-2 rounded-md text-left"
+              className="flex shrink-0 items-center gap-2 rounded-md text-left"
               aria-label="Sojourner home — view whole map"
             >
               <SojournerToken
@@ -435,71 +435,71 @@ export function VoyageShell({ data }: VoyageShellProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Search */}
-            <div className="relative">
-              <label htmlFor="q" className="sr-only">
-                Search Stops and Log Entries
-              </label>
-              <input
-                id="q"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search log..."
-                className="w-28 rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--mut)] focus:border-[var(--brass-stroke)] sm:w-44 md:w-56"
-              />
+          {/* Search — full-width row 2 on <700px, inline on >=700px */}
+          <div className="relative order-last w-full min-[700px]:order-none min-[700px]:ml-auto min-[700px]:w-[180px] min-[700px]:shrink-0 md:w-56">
+            <label htmlFor="q" className="sr-only">
+              Search Stops and Log Entries
+            </label>
+            <input
+              id="q"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search log..."
+              className="w-full rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs text-[var(--ink)] placeholder:text-[var(--mut)] focus:border-[var(--brass-stroke)]"
+            />
 
-              {searchQuery.trim().length > 0 ? (
-                <div className="absolute right-0 top-[calc(100%+6px)] z-40 w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--pan)] shadow-lg">
-                  <div className="flex items-center justify-between border-b border-[var(--line)] px-3 py-1.5 text-[11px] text-[var(--mut)]">
-                    <span>
-                      {searchResults.length}{" "}
-                      {searchResults.length === 1 ? "result" : "results"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      className="hover-brass font-semibold text-[var(--ink)]"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                  {searchResults.length === 0 ? (
-                    <p className="px-3 py-3 text-xs text-[var(--mut)]">
-                      No matching Log Entries on the chart.
-                    </p>
-                  ) : (
-                    <ul className="max-h-64 overflow-y-auto py-1">
-                      {searchResults.map(({ stop, entry }) => (
-                        <li key={`${stop.id}-${entry.id}`}>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSearchQuery("");
-                              selectStop(stop.id, { preserveEntryId: entry.id });
-                              handleOpenEntry(entry.id, stop.id);
-                            }}
-                            className="hover-brass flex w-full flex-col gap-0.5 border-b border-transparent px-3 py-2 text-left last:border-b-0"
-                          >
-                            <span className="font-mono text-xs font-semibold text-[var(--brass)]">
-                              {entry.file_name}
-                            </span>
-                            <span className="text-xs font-semibold text-[var(--ink)]">
-                              {entry.title}
-                            </span>
-                            <span className="text-[11px] text-[var(--mut)]">
-                              {stop.region_name} · {stop.title}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+            {searchQuery.trim().length > 0 ? (
+              <div className="absolute left-0 right-0 top-[calc(100%+6px)] z-40 overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--pan)] shadow-lg min-[700px]:left-auto min-[700px]:w-[min(320px,calc(100vw-24px))]">
+                <div className="flex items-center justify-between border-b border-[var(--line)] px-3 py-1.5 text-[11px] text-[var(--mut)]">
+                  <span>
+                    {searchResults.length}{" "}
+                    {searchResults.length === 1 ? "result" : "results"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="hover-brass font-semibold text-[var(--ink)]"
+                  >
+                    Clear
+                  </button>
                 </div>
-              ) : null}
-            </div>
+                {searchResults.length === 0 ? (
+                  <p className="px-3 py-3 text-xs text-[var(--mut)]">
+                    No matching Log Entries on the chart.
+                  </p>
+                ) : (
+                  <ul className="max-h-64 overflow-y-auto py-1">
+                    {searchResults.map(({ stop, entry }) => (
+                      <li key={`${stop.id}-${entry.id}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery("");
+                            selectStop(stop.id, { preserveEntryId: entry.id });
+                            handleOpenEntry(entry.id, stop.id);
+                          }}
+                          className="hover-brass flex w-full flex-col gap-0.5 border-b border-transparent px-3 py-2 text-left last:border-b-0"
+                        >
+                          <span className="font-mono text-xs font-semibold text-[var(--brass)]">
+                            {entry.file_name}
+                          </span>
+                          <span className="text-xs font-semibold text-[var(--ink)]">
+                            {entry.title}
+                          </span>
+                          <span className="text-[11px] text-[var(--mut)]">
+                            {stop.region_name} · {stop.title}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : null}
+          </div>
 
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={toggleTheme}
@@ -508,14 +508,14 @@ export function VoyageShell({ data }: VoyageShellProps) {
                   ? "Switch to light theme"
                   : "Switch to dark theme"
               }
-              className="hover-brass rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)]"
+              className="hover-brass shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)]"
             >
               {resolvedTheme === "dark" ? "Light" : "Dark"}
             </button>
 
             <Link
               href="/manifest"
-              className="hover-brass rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brass)]"
+              className="hover-brass shrink-0 rounded-md border border-[var(--line)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-semibold text-[var(--brass)]"
             >
               Manifest
             </Link>
@@ -601,13 +601,11 @@ export function VoyageShell({ data }: VoyageShellProps) {
           type="button"
           aria-pressed={soundOn}
           onClick={() => {
-            setSoundOn((prev) => {
-              const next = !prev;
-              if (next) {
-                soundRef.current?.playSail(Math.max(0, activeIndex));
-              }
-              return next;
-            });
+            const next = !soundOn;
+            setSoundOn(next);
+            if (next) {
+              soundRef.current?.playSail(Math.max(0, activeIndex));
+            }
           }}
           className="hover-brass absolute right-3 top-3 z-10 rounded-md border border-[var(--line)] bg-[var(--pan)]/90 px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] backdrop-blur-sm"
         >
