@@ -67,7 +67,7 @@ export function EntryPublishToggle({
         {pending ? "Saving..." : current ? "Published" : "Draft"}
       </button>
       {error ? (
-        <span role="alert" className="max-w-[200px] text-right text-[11px] text-red-700">
+        <span role="alert" className="max-w-[200px] text-right text-[11px] text-[var(--danger)]">
           {error}
         </span>
       ) : null}

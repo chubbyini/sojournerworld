@@ -12,7 +12,7 @@ interface StopFormProps {
 const INPUT_CLASS =
   "mt-1.5 min-h-[44px] w-full rounded-md border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)]";
 const LABEL_CLASS = "block text-sm font-semibold text-[var(--ink)]";
-const ERROR_CLASS = "mt-1 text-xs font-medium text-red-700";
+const ERROR_CLASS = "mt-1 text-xs font-medium text-[var(--danger)]";
 
 export function StopForm({ stop }: StopFormProps) {
   const [title, setTitle] = useState(stop.title);
@@ -111,7 +111,7 @@ export function StopForm({ stop }: StopFormProps) {
       {formError ? (
         <div
           role="alert"
-          className="mt-4 rounded-md border border-red-700/40 bg-red-700/10 px-3.5 py-2.5 text-sm text-[var(--ink)]"
+          className="mt-4 rounded-md border border-[var(--danger)]/50 bg-[var(--danger)]/10 px-3.5 py-2.5 text-sm text-[var(--danger)]"
         >
           {formError}
         </div>

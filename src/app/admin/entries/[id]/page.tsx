@@ -14,7 +14,12 @@ export default async function EditAdminEntryPage({
   }
 
   const { id } = await params;
-  const entryId = decodeURIComponent(id);
+  let entryId: string;
+  try {
+    entryId = decodeURIComponent(id);
+  } catch {
+    notFound();
+  }
 
   const data = await getKeeperVoyageData();
   const entry = data.entries.find((item) => item.id === entryId);

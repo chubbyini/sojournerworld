@@ -44,7 +44,7 @@ export function LoginForm() {
       {error ? (
         <div
           role="alert"
-          className="rounded-md border border-red-700/40 bg-red-700/10 px-3.5 py-2.5 text-sm text-[var(--ink)]"
+          className="rounded-md border border-[var(--danger)]/50 bg-[var(--danger)]/10 px-3.5 py-2.5 text-sm text-[var(--danger)]"
         >
           {error}
         </div>

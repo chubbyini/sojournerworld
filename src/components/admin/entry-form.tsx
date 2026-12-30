@@ -67,7 +67,7 @@ function splitTags(raw: string): string[] {
 const INPUT_CLASS =
   "mt-1.5 min-h-[44px] w-full rounded-md border border-[var(--line)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--ink)]";
 const LABEL_CLASS = "block text-sm font-semibold text-[var(--ink)]";
-const ERROR_CLASS = "mt-1 text-xs font-medium text-red-700";
+const ERROR_CLASS = "mt-1 text-xs font-medium text-[var(--danger)]";
 
 export function EntryForm({
   stops,
@@ -261,7 +261,7 @@ export function EntryForm({
       {formError ? (
         <div
           role="alert"
-          className="rounded-md border border-red-700/40 bg-red-700/10 px-4 py-3 text-sm text-[var(--ink)]"
+          className="rounded-md border border-[var(--danger)]/50 bg-[var(--danger)]/10 px-4 py-3 text-sm text-[var(--danger)]"
         >
           {formError}
         </div>
@@ -680,7 +680,7 @@ export function EntryForm({
                   type="button"
                   onClick={handleConfirmDelete}
                   disabled={deleting}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-md border border-red-700 bg-red-700 px-4 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-60"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center rounded-md border border-[var(--danger)] bg-[var(--danger)] px-4 text-xs font-semibold text-[var(--pan)] hover:opacity-90 disabled:opacity-60"
                 >
                   {deleting ? "Deleting..." : "Confirm delete"}
                 </button>
@@ -697,7 +697,7 @@ export function EntryForm({
               <button
                 type="button"
                 onClick={() => setConfirmingDelete(true)}
-                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-md border border-red-700/40 bg-transparent px-4 text-xs font-semibold text-red-700 hover:border-red-700 hover:bg-red-700/10"
+                className="inline-flex min-h-[44px] cursor-pointer items-center rounded-md border border-[var(--danger)]/50 bg-transparent px-4 text-xs font-semibold text-[var(--danger)] hover:border-[var(--danger)] hover:bg-[var(--danger)]/10"
               >
                 Delete entry
               </button>
