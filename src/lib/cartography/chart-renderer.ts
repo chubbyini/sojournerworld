@@ -461,6 +461,9 @@ export class ChartRenderer {
     if (bestStopId !== null) return bestStopId;
 
     const flat = unprojectScreenToFlat(x, y, this.width, this.height);
+    if (x < 0 || x > this.width || flat[1] < 0 || flat[1] > this.height) {
+      return null;
+    }
     const lngLat = projection.invert?.(flat);
     if (!lngLat || !Number.isFinite(lngLat[0]) || !Number.isFinite(lngLat[1])) {
       return null;
