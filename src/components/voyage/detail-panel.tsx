@@ -2,13 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, type PanInfo } from "motion/react";
+import { AnimatePresence, motion, useDragControls, type PanInfo } from "motion/react";
 import type {
   ProfileSettings,
   Stop,
   VoyageEntryView,
 } from "@/domain/types";
 import { VIRTUAL_CONTACT_ID, isStopStamped } from "@/domain/voyage";
+import { pickBadgeGlyphColor } from "./badge-contrast";
+import { toSafeHref, toSafeMailto } from "./safe-href";
 
 interface DetailPanelProps {
   stop: Stop | null;
@@ -118,7 +120,7 @@ function EntryRowButton({
           style={{
             border: `1.5px solid ${isSeen ? accentColor : "var(--line)"}`,
             backgroundColor: isSeen ? accentColor : "transparent",
-            color: isSeen ? "#17263a" : "var(--mut)",
+            color: isSeen ? pickBadgeGlyphColor(accentColor) : "var(--mut)",
           }}
         >
           {isSeen ? "✓" : ""}
@@ -142,6 +144,7 @@ export function DetailPanel({
   isLastStop,
 }: DetailPanelProps) {
   const [isMobile, setIsMobile] = useState(false);
+  const dragControls = useDragControls();
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -177,12 +180,21 @@ export function DetailPanel({
     }
   };
 
+  const safeLiveHref = openEntry ? toSafeHref(openEntry.live_url) : null;
+  const safeRepoHref = openEntry ? toSafeHref(openEntry.repo_url) : null;
   const hasValidPublicRepo = Boolean(
     openEntry &&
       openEntry.repo_visibility === "public" &&
-      openEntry.repo_url &&
-      !GENERIC_GITHUB_ROOT.test(openEntry.repo_url.trim()),
+      safeRepoHref &&
+      !GENERIC_GITHUB_ROOT.test(safeRepoHref),
   );
+  const safeMailtoHref = toSafeMailto(profile.socials.email);
+  const safeSocialLinks = [
+    { label: "GitHub", href: toSafeHref(profile.socials.github) },
+    { label: "LinkedIn", href: toSafeHref(profile.socials.linkedin) },
+    { label: "Medium", href: toSafeHref(profile.socials.medium) },
+    { label: "Dev.to", href: toSafeHref(profile.socials.devto) },
+  ].filter((item): item is { label: string; href: string } => Boolean(item.href));
 
   const isExperienceStop = stop?.id === "oceania";
   const experienceEntries = isExperienceStop
@@ -203,6 +215,8 @@ export function DetailPanel({
           role="complementary"
           aria-label={stop.title}
           drag={isMobile && !reducedMotion ? "y" : false}
+          dragListener={false}
+          dragControls={dragControls}
           dragConstraints={{ top: 0, bottom: 320 }}
           dragElastic={{ top: 0.05, bottom: 0.35 }}
           onDragEnd={handleDragEnd}
@@ -233,7 +247,14 @@ export function DetailPanel({
           className="voyage-panel flex flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--pan)]/96 text-[var(--ink)] shadow-lg backdrop-blur-sm"
         >
           {/* Mobile drag handle */}
-          <div className="voyage-sheet-handle shrink-0 items-center justify-center pt-2 pb-1">
+          <div
+            className="voyage-sheet-handle shrink-0 cursor-grab touch-none items-center justify-center pt-2 pb-1 active:cursor-grabbing"
+            onPointerDown={(e) => {
+              if (isMobile && !reducedMotion) {
+                dragControls.start(e);
+              }
+            }}
+          >
             <span className="h-1 w-10 rounded-full bg-[var(--line)]" />
           </div>
 
@@ -261,8 +282,11 @@ export function DetailPanel({
                         ? { duration: 0 }
                         : { type: "spring", duration: 0.4, bounce: 0.22 }
                     }
-                    className="rounded-full px-2 py-0.5 text-[11px] font-semibold text-[#17263a]"
-                    style={{ backgroundColor: stop.color }}
+                    className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                    style={{
+                      backgroundColor: stop.color,
+                      color: pickBadgeGlyphColor(stop.color),
+                    }}
                   >
                     ✓ Stamped
                   </motion.span>
@@ -378,20 +402,20 @@ export function DetailPanel({
 
                   {/* Action links */}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {openEntry.live_url ? (
+                    {safeLiveHref ? (
                       <a
-                        href={openEntry.live_url}
+                        href={safeLiveHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover-brass inline-flex items-center rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3 py-1.5 text-xs font-semibold text-[var(--pan)]"
+                        className="hover-brass-fill inline-flex items-center rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3 py-1.5 text-xs font-semibold text-[var(--pan)]"
                       >
                         Open live link ↗
                       </a>
                     ) : null}
 
-                    {hasValidPublicRepo && openEntry.repo_url ? (
+                    {hasValidPublicRepo && safeRepoHref ? (
                       <a
-                        href={openEntry.repo_url}
+                        href={safeRepoHref}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hover-brass inline-flex items-center rounded-md border border-[var(--line)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]"
@@ -412,44 +436,25 @@ export function DetailPanel({
                         Verified channels
                       </p>
                       <div className="flex flex-wrap gap-2 text-xs">
-                        <a
-                          href={`mailto:${profile.socials.email}`}
-                          className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--brass)]"
-                        >
-                          Email
-                        </a>
-                        <a
-                          href={profile.socials.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--ink)]"
-                        >
-                          GitHub
-                        </a>
-                        <a
-                          href={profile.socials.linkedin}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--ink)]"
-                        >
-                          LinkedIn
-                        </a>
-                        <a
-                          href={profile.socials.medium}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--ink)]"
-                        >
-                          Medium
-                        </a>
-                        <a
-                          href={profile.socials.devto}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--ink)]"
-                        >
-                          Dev.to
-                        </a>
+                        {safeMailtoHref ? (
+                          <a
+                            href={safeMailtoHref}
+                            className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--brass)]"
+                          >
+                            Email
+                          </a>
+                        ) : null}
+                        {safeSocialLinks.map((social) => (
+                          <a
+                            key={social.label}
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="hover-brass rounded border border-[var(--line)] bg-[var(--pan)] px-2.5 py-1 font-semibold text-[var(--ink)]"
+                          >
+                            {social.label}
+                          </a>
+                        ))}
                       </div>
                       <div className="pt-1">
                         <Link

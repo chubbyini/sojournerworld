@@ -144,6 +144,20 @@ body {
   }
 }
 
+.hover-brass-fill {
+  transition-property: opacity, filter;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-brass-fill:hover {
+    color: var(--pan);
+    opacity: 0.9;
+    filter: brightness(1.06);
+  }
+}
+
 .voyage-panel {
   position: absolute;
   top: 68px;

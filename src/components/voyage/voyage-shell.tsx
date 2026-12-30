@@ -21,6 +21,7 @@ import {
 } from "@/lib/theme";
 import { DetailPanel } from "./detail-panel";
 import { OverlayDialog } from "./overlay-dialog";
+import { toSafeMailto } from "./safe-href";
 import { createSoundController, type SoundController } from "./sound";
 import { loadSeenIds, saveSeenIds } from "./stamp-storage";
 import { StopBar } from "./stop-bar";
@@ -404,6 +405,7 @@ export function VoyageShell({ data }: VoyageShellProps) {
   const activeIndex = activeStopId
     ? orderedStops.findIndex((s) => s.id === activeStopId)
     : -1;
+  const safeContactMailto = toSafeMailto(data.profile.socials.email);
 
   return (
     <div className="relative flex h-dvh w-full flex-col overflow-hidden bg-[var(--bg)] text-[var(--ink)]">
@@ -428,7 +430,7 @@ export function VoyageShell({ data }: VoyageShellProps) {
                 Sojourner
               </span>
             </button>
-            <span className="hidden truncate border-l border-[var(--line)] pl-2.5 text-xs text-[var(--mut)] md:inline">
+            <span className="hidden truncate border-l border-[var(--line)] pl-2.5 text-xs text-[var(--mut)] min-[700px]:inline">
               {data.profile.tagline}
             </span>
           </div>
@@ -534,7 +536,6 @@ export function VoyageShell({ data }: VoyageShellProps) {
 
         {/* Top-left active Stop readout */}
         <div
-          aria-live="polite"
           className="pointer-events-none absolute left-3 top-3 z-10 max-w-[calc(100%-120px)] rounded-md border border-[var(--line)] bg-[var(--pan)]/90 px-3 py-1.5 text-xs backdrop-blur-sm"
         >
           {activeStop ? (
@@ -563,33 +564,37 @@ export function VoyageShell({ data }: VoyageShellProps) {
         </div>
 
         {/* Course Banner */}
-        <AnimatePresence>
-          {courseBanner ? (
-            <motion.div
-              key={courseBanner}
-              aria-hidden="true"
-              initial={
-                prefersReduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translate(-50%, -6px)" }
-              }
-              animate={
-                prefersReduced
-                  ? { opacity: 1 }
-                  : { opacity: 1, transform: "translate(-50%, 0px)" }
-              }
-              exit={
-                prefersReduced
-                  ? { opacity: 0 }
-                  : { opacity: 0, transform: "translate(-50%, -6px)" }
-              }
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-              className="pointer-events-none fixed left-1/2 top-[68px] z-20 -translate-x-1/2 rounded-full border border-[var(--brass-stroke)] bg-[var(--pan)]/95 px-4 py-1 text-xs font-semibold text-[var(--brass)] shadow-sm backdrop-blur-sm"
-            >
-              {courseBanner}
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-[68px] z-20 flex justify-center px-3"
+        >
+          <AnimatePresence>
+            {courseBanner ? (
+              <motion.div
+                key={courseBanner}
+                initial={
+                  prefersReduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, transform: "translateY(-6px)" }
+                }
+                animate={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : { opacity: 1, transform: "translateY(0px)" }
+                }
+                exit={
+                  prefersReduced
+                    ? { opacity: 0 }
+                    : { opacity: 0, transform: "translateY(-6px)" }
+                }
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+                className="rounded-full border border-[var(--brass-stroke)] bg-[var(--pan)]/95 px-4 py-1 text-xs font-semibold text-[var(--brass)] shadow-sm backdrop-blur-sm"
+              >
+                {courseBanner}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
 
         {/* Top-right Sound Toggle */}
         <button
@@ -691,7 +696,7 @@ export function VoyageShell({ data }: VoyageShellProps) {
             <button
               type="button"
               onClick={handleBeginVoyage}
-              className="hover-brass rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-4 py-2 text-xs font-semibold text-[var(--pan)]"
+              className="hover-brass-fill rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-4 py-2 text-xs font-semibold text-[var(--pan)]"
             >
               Begin the voyage
             </button>
@@ -749,12 +754,14 @@ export function VoyageShell({ data }: VoyageShellProps) {
           </dl>
 
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <a
-              href={`mailto:${data.profile.socials.email}`}
-              className="hover-brass rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3.5 py-2 text-xs font-semibold text-[var(--pan)]"
-            >
-              Get in touch
-            </a>
+            {safeContactMailto ? (
+              <a
+                href={safeContactMailto}
+                className="hover-brass-fill rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3.5 py-2 text-xs font-semibold text-[var(--pan)]"
+              >
+                Get in touch
+              </a>
+            ) : null}
             <Link
               href="/manifest"
               className="hover-brass rounded-md border border-[var(--line)] bg-[var(--bg)] px-3.5 py-2 text-xs font-semibold text-[var(--ink)]"

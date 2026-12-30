@@ -13,6 +13,7 @@ import { SEED_VOYAGE_DATA } from "@/lib/repository/seed-data";
 import { getEntriesForStop } from "@/domain/voyage";
 import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { SEEN_STORAGE_KEY, loadSeenIds, saveSeenIds } from "./stamp-storage";
+import { toSafeHref, toSafeMailto } from "./safe-href";
 import { VoyageShell } from "./voyage-shell";
 
 function createMockCanvasContext(): CanvasRenderingContext2D {
@@ -135,6 +136,29 @@ afterEach(() => {
   window.requestAnimationFrame = originalRaf;
   window.cancelAnimationFrame = originalCaf;
   vi.restoreAllMocks();
+});
+
+describe("safe-href", () => {
+  it("allows only https:, http:, and mailto: URLs", () => {
+    expect(toSafeHref("https://example.com")).toBe("https://example.com");
+    expect(toSafeHref("http://example.com")).toBe("http://example.com");
+    expect(toSafeHref("mailto:test@example.com")).toBe(
+      "mailto:test@example.com",
+    );
+    expect(toSafeHref("javascript:alert(1)")).toBeNull();
+    expect(toSafeHref("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(toSafeHref("vbscript:msgbox(1)")).toBeNull();
+    expect(toSafeHref("/relative/path")).toBeNull();
+    expect(toSafeHref("")).toBeNull();
+    expect(toSafeHref(null)).toBeNull();
+  });
+
+  it("validates mailto addresses safely", () => {
+    expect(toSafeMailto("hello@example.com")).toBe("mailto:hello@example.com");
+    expect(toSafeMailto("bad email")).toBeNull();
+    expect(toSafeMailto("a<b@example.com")).toBeNull();
+    expect(toSafeMailto("")).toBeNull();
+  });
 });
 
 describe("stamp-storage", () => {
@@ -319,6 +343,81 @@ describe("VoyageShell", () => {
     expect(
       screen.getByRole("heading", { name: /say hello/i }),
     ).toBeInTheDocument();
+
+    // Escape closes the Voyage Finale and leaves Stop 7 open
+    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("heading", { name: /say hello/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("rejects unsafe javascript: URLs across rendered Detail Panel and Finale links", async () => {
+    const user = userEvent.setup();
+    const unsafeData = {
+      ...SEED_VOYAGE_DATA,
+      profile: {
+        ...SEED_VOYAGE_DATA.profile,
+        socials: {
+          ...SEED_VOYAGE_DATA.profile.socials,
+          email: "bad email with spaces",
+          github: "javascript:alert(3)",
+        },
+      },
+      entries: SEED_VOYAGE_DATA.entries.map((entry) =>
+        entry.id === "proj-tumssoles"
+          ? {
+              ...entry,
+              live_url: "javascript:alert(1)",
+              repo_url: "javascript:alert(2)",
+            }
+          : entry,
+      ),
+    };
+
+    window.location.hash = "#africa";
+    render(<VoyageShell data={unsafeData} />);
+
+    await user.click(screen.getByRole("button", { name: /tumssoles\.md/i }));
+    await screen.findByRole("heading", { name: /^tumsoles$/i });
+
+    expect(
+      screen.queryByRole("link", { name: /open live link/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /public repo/i }),
+    ).not.toBeInTheDocument();
+
+    const anchors = Array.from(document.querySelectorAll("a[href]"));
+    expect(
+      anchors.some((a) =>
+        (a.getAttribute("href") ?? "").toLowerCase().startsWith("javascript:"),
+      ),
+    ).toBe(false);
+
+    // Check Stop 7 contact.txt social link filtering
+    await user.click(screen.getByRole("button", { name: /7\.\s*say hello/i }));
+    const contactBtn = await screen.findByRole("button", {
+      name: /contact\.txt/i,
+    });
+    await user.click(contactBtn);
+    await screen.findByRole("heading", { name: /^contact$/i });
+
+    expect(
+      screen.queryByRole("link", { name: /^github$/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /^email$/i }),
+    ).not.toBeInTheDocument();
+
+    // Check Finale suppresses unsafe mailto link too
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    const finale = await screen.findByRole("dialog");
+    expect(
+      within(finale).queryByRole("link", { name: /get in touch/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("follows Escape hierarchy: overlay -> open Log Entry -> Detail Panel (Whole Map)", async () => {

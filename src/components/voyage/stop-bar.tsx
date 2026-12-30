@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import type { Stop, StopId } from "@/domain/types";
+import { pickBadgeGlyphColor } from "./badge-contrast";
 
 interface StopBarProps {
   stops: Stop[];
@@ -109,7 +110,7 @@ export function StopBar({
                     border: `1.5px solid ${stop.color}`,
                     color:
                       isStamped || isActive
-                        ? "#17263a"
+                        ? pickBadgeGlyphColor(stop.color)
                         : "var(--ink)",
                   }}
                 >
@@ -124,13 +125,13 @@ export function StopBar({
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[var(--mut)] sm:hidden">
+          <span className="text-[11px] text-[var(--mut)] md:hidden">
             {stampsCount}/{orderedStops.length}
           </span>
           <button
             type="button"
             onClick={onNext}
-            className="hover-brass shrink-0 rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3 py-1.5 text-xs font-semibold text-[var(--pan)] sm:px-3.5"
+            className="hover-brass-fill shrink-0 rounded-md border border-[var(--brass-stroke)] bg-[var(--brass)] px-3 py-1.5 text-xs font-semibold text-[var(--pan)] sm:px-3.5"
           >
             {nextLabel}
           </button>
